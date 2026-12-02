@@ -155,6 +155,12 @@
     const e = res.events.find((x) => x.depth === 1 && x.phase === "line");
     return { fn: e ? e.fn : "", args: e ? e.vars : {}, output: res.output };
   }
+  // 関数を2回以上呼ぶ問題（大域変数・スタックなど）は、最初の呼び出しの値だけでは足りないので、呼び出す順をすべて出す
+  function callOrder(main) {
+    const calls = main.filter((s) => /\b(?!print\b)[A-Za-z_]\w*\(/.test(s));
+    if (calls.length < 2) return null;
+    return main.map((s) => `<code>${esc(s.replace(/^print\((.*)\)$/, "$1 を表示"))}</code>`).join(" → ");
+  }
   function givenHtml(title, args, extra) {
     const rows = Object.keys(args).map((k) => `<tr><th>${esc(k)}</th><td>${valueHtml(args[k])}</td></tr>`).join("");
     return `<div class="given"><p class="v-label">${title}</p><table class="v-vars">${rows}${extra || ""}</table></div>`;
@@ -207,11 +213,13 @@
     const rows = traceRows(p);
     const id = `trace:${p.id}`;
     const info = entryInfo(p.code, p.main);
+    const order = callOrder(p.main);
     box.innerHTML = `
       <p class="b-tags">${p.tags.map(esc).join(" / ")}</p>
       <h2>${esc(p.title)}</h2>
-      <p>${esc(info.fn)} を次の値で呼び出します。<b>${p.line}行目</b>（<code>${esc(p.code[p.line - 1].trim())}</code>）を実行した直後の変数の値を、実行するたびに表に書き込んでください。</p>
-      ${givenHtml(`${esc(info.fn)} に渡される値（配列の下の小さい数字は番号）`, info.args)}
+      <p>${order ? "次の順に呼び出します" : `${esc(info.fn)} を次の値で呼び出します`}。<b>${p.line}行目</b>（<code>${esc(p.code[p.line - 1].trim())}</code>）を実行した直後の変数の値を、実行するたびに表に書き込んでください。</p>
+      ${order ? `<div class="given"><p class="v-label">呼び出す順（左から）</p><p>${order}</p></div>`
+        : givenHtml(`${esc(info.fn)} に渡される値（配列の下の小さい数字は番号）`, info.args)}
       <div class="code-wrap">${codeList(p.code, 1, { mark: p.line })}</div>
       <div class="table-scroll"><table class="trace-table">
         <tr><th>回目</th>${p.vars.map((v) => `<th>${esc(v)}</th>`).join("")}</tr>

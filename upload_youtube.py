@@ -8,6 +8,7 @@
     python upload_youtube.py --short コミットしないで   # 縦長のショート版（make_reel_cut.py --shorts で作る）を上げる
     python upload_youtube.py --lesson 二分探索    # 科目Bの解説動画（notes/科目B解説動画/二分探索/）の本編と宣伝のショート
     python upload_youtube.py --ip ネットワーク②_IPアドレス・DNS   # ITパスポートの解説動画（notes/ITパスポート解説動画/<名前>/）。再生リストにも足す
+    python upload_youtube.py --fea セキュリティ①_暗号とデジタル署名   # 基本情報 科目Aの解説動画（notes/科目A解説動画/<名前>/）。再生リストにも足す
     python upload_youtube.py --playlist           # 科目Bの解説動画の再生リストを作る・まだ入っていない回を足す（LESSON_ORDER の順）
     python upload_youtube.py --whatif もしも基本情報に合格したら   # もしも動画（notes/もしも動画/<名前>/）をショートで上げる
 
@@ -225,7 +226,7 @@ MANAGE_SCOPES = ["https://www.googleapis.com/auth/youtube"]
 PLAYLIST_REC = LESSON_DIR / "playlist.json"
 # 再生リストに並べる順（作る順。メモ fe-b-video-series と同じ）。新しい回を作ったら、ここに足す
 LESSON_ORDER = ["基礎回1_変数・if・配列", "基礎回2_for・while・トレース表", "基礎回3_関数・大域変数",
-                "最大値を求める", "線形探索", "二分探索", "10進数を2進数に変換する",
+                "補講_大域変数と局所変数", "最大値を求める", "線形探索", "二分探索", "10進数を2進数に変換する",
                 "ユークリッドの互除法", "バブルソート", "選択ソート", "挿入ソート",
                 "階乗（再帰）", "フィボナッチ数列", "スタック", "キュー",
                 "リスト", "2分木", "ハッシュ", "クイックソート",
@@ -296,6 +297,23 @@ def sync_ip_playlist():
     _sync(IP_PLAYLIST_REC, IP_PLAYLIST_TITLE, IP_PLAYLIST_DESC, [x for x in items if x[1]])
 
 
+# ───────── 基本情報 科目Aの解説動画（2026-11-09〜。notes/科目A解説動画/<名前>/）
+# 名前（フォルダ名）は 一覧.json の題名から ip_folder() と同じ決まりで作る。再生リストは 一覧.json の順に並べる
+FEA_DIR = ROOT / "notes" / "科目A解説動画"
+FEA_TAGS = ["基本情報技術者試験", "基本情報", "科目A", "IT用語", "資格勉強"]
+FEA_PLAYLIST_REC = FEA_DIR / "playlist.json"
+FEA_PLAYLIST_TITLE = "基本情報技術者試験 科目A 用語解説"
+FEA_PLAYLIST_DESC = ("基本情報技術者試験の科目Aの範囲を、ホワイトボードの図で、用語のつながりがわかるように説明するシリーズです。\n"
+                     "どの回にも、本番と同じ形の4択の練習問題があります。\n\n"
+                     "▼ 用語の練習はこちら（FE用語ドリル）\nhttps://fe.yogo-drill.com/\n\n※ ナレーションは合成音声です。")
+
+
+def sync_fea_playlist():
+    order = [ip_folder(v["title"]) for v in json.loads((FEA_DIR / "一覧.json").read_text(encoding="utf-8"))]
+    items = [(n, _vid(FEA_DIR / n / "youtube.json")) for n in order]
+    _sync(FEA_PLAYLIST_REC, FEA_PLAYLIST_TITLE, FEA_PLAYLIST_DESC, [x for x in items if x[1]])
+
+
 # 勉強ソングの再生リスト（2026-11-04）。曲の横長の本編だけ（ショート・前の版は入れない）を、上げた順に並べる
 SONG_PLAYLIST_REC = SONGS_DIR / "playlist.json"
 SONG_PLAYLIST_TITLE = "IT用語の勉強ソング（ITパスポート・基本情報）"
@@ -328,7 +346,9 @@ def upload_whatif(yt, name):
         sys.exit(f"もう上げてあります: https://youtu.be/{_vid(rec)}（上げ直すときは {rec.name} を消してから）")
     title = tfile.read_text(encoding="utf-8").strip()[:100]
     body = dfile.read_text(encoding="utf-8").strip()[:5000]
-    meta = {"snippet": {"title": title, "description": body, "tags": WHATIF_TAGS, "categoryId": CATEGORY,
+    gfile = d / "YouTubeのタグ.txt"      # あれば、このタグで上げる（1行に1つ。ITパスポートの回など）
+    tags = [s.strip() for s in gfile.read_text(encoding="utf-8").splitlines() if s.strip()] if gfile.exists() else WHATIF_TAGS
+    meta = {"snippet": {"title": title, "description": body, "tags": tags, "categoryId": CATEGORY,
                         "defaultLanguage": "ja", "defaultAudioLanguage": "ja"},
             "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False}}
     media = MediaFileUpload(str(video), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
@@ -356,6 +376,16 @@ if __name__ == "__main__":
             upload_lesson(yt, n, IP_DIR, IP_TAGS)
         if MANAGE_TOKEN.exists():
             sync_ip_playlist()
+        sys.exit()
+    if args and args[0] == "--fea":        # python upload_youtube.py --fea セキュリティ①_暗号とデジタル署名
+        yt = service()
+        for n in args[1:]:
+            upload_lesson(yt, n, FEA_DIR, FEA_TAGS)
+        if MANAGE_TOKEN.exists():
+            sync_fea_playlist()
+        sys.exit()
+    if args and args[0] == "--fea-playlist":
+        sync_fea_playlist()
         sys.exit()
     if args and args[0] == "--ip-playlist":
         sync_ip_playlist()
