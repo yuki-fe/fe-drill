@@ -23,6 +23,7 @@
  {"id": "aZR5RqaeuVQ", "title": "擬似言語の読み方 基礎回②（for・while・トレース表）", "pages": ["b/index.html", "b/notation.html", "b/trace.html"], "public": false},
  {"id": "R5rKfIGH-6w", "title": "擬似言語の読み方 基礎回③（関数・引数・戻り値・大域変数）", "pages": ["b/index.html", "b/notation.html"], "public": false},
  {"id": "81ST8NbDrrY", "title": "大域変数と局所変数のちがい（関数の「部屋」で見る）", "pages": ["b/trace.html", "b/notation.html"], "public": false},
+ {"id": "jBeGTpDlaag", "title": "配列で作るキューをトレース（トレース練習17問目）", "pages": ["b/trace.html"], "public": false},
  {"id": "qZmLPO6tb1A", "title": "暗号とデジタル署名（セキュリティ①）", "pages": ["terms/0156.html", "terms/0157.html", "terms/0158.html", "terms/0159.html", "terms/0160.html", "terms/0161.html", "terms/0162.html"], "public": false},
  {"id": "UZseRWJaW4A", "title": "2進数と数の表し方（基礎理論①）", "pages": ["terms/0001.html", "terms/0002.html", "terms/0003.html", "terms/0004.html", "terms/0005.html"], "public": false},
  {"id": "6O15gSJpTwk", "title": "論理演算と誤りの検出（基礎理論②）", "pages": ["terms/0006.html", "terms/0007.html", "terms/0008.html", "terms/0009.html", "terms/0010.html", "terms/0011.html", "terms/0012.html"], "public": false},
